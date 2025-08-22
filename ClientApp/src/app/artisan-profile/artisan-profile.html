@@ -1,0 +1,488 @@
+<div class="container mt-4">
+  <h2>🎨 Mon Profil Artisan</h2>
+  
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- Navigation par onglets -->
+    <ul class="nav nav-tabs" id="artisanTabs">
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'personal'"
+          (click)="activeTab = 'personal'">
+          👤 Informations personnelles
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'artistic'"
+          (click)="activeTab = 'artistic'">
+          🎨 Profil artistique
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'portfolio'"
+          (click)="activeTab = 'portfolio'">
+          📁 Portfolio & Produits
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'stats'"
+          (click)="activeTab = 'stats'">
+          📊 Statistiques
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-4">
+      <!-- ONGLET INFORMATIONS PERSONNELLES -->
+      @if (activeTab === 'personal') {
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Informations personnelles</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="saveProfile()">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="firstName" class="form-label">Prénom *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="firstName"
+                      [(ngModel)]="profile.firstName"
+                      name="firstName"
+                      required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="lastName" class="form-label">Nom *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="lastName"
+                      [(ngModel)]="profile.lastName"
+                      name="lastName"
+                      required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Email *</label>
+                    <input 
+                      type="email" 
+                      class="form-control" 
+                      id="email"
+                      [(ngModel)]="profile.email"
+                      name="email"
+                      [class.is-invalid]="!validateEmail(profile.email) && profile.email.length > 0"
+                      required>
+                    @if (!validateEmail(profile.email) && profile.email.length > 0) {
+                      <div class="invalid-feedback">
+                        Veuillez entrer une adresse email valide
+                      </div>
+                    }
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="phone" class="form-label">Téléphone</label>
+                    <input 
+                      type="tel" 
+                      class="form-control" 
+                      id="phone"
+                      [(ngModel)]="profile.phone"
+                      name="phone"
+                      [class.is-invalid]="!validatePhone(profile.phone) && profile.phone.length > 0"
+                      placeholder="+32 XXX XX XX XX">
+                    @if (!validatePhone(profile.phone) && profile.phone.length > 0) {
+                      <div class="invalid-feedback">
+                        Veuillez entrer un numéro de téléphone valide
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="address" class="form-label">Adresse de l'atelier</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="address"
+                  [(ngModel)]="profile.address"
+                  name="address"
+                  placeholder="Rue et numéro">
+              </div>
+
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="postalCode" class="form-label">Code postal</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="postalCode"
+                      [(ngModel)]="profile.postalCode"
+                      name="postalCode"
+                      placeholder="1000">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="city" class="form-label">Ville</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="city"
+                      [(ngModel)]="profile.city"
+                      name="city"
+                      placeholder="Bruxelles">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="country" class="form-label">Pays</label>
+                    <select 
+                      class="form-control" 
+                      id="country"
+                      [(ngModel)]="profile.country"
+                      name="country">
+                      <option value="Belgique">Belgique</option>
+                      <option value="France">France</option>
+                      <option value="Pays-Bas">Pays-Bas</option>
+                      <option value="Allemagne">Allemagne</option>
+                      <option value="Luxembourg">Luxembourg</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3">
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="!isPersonalFormValid() || !hasPersonalChanges() || saving">
+                  @if (saving) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  Sauvegarder
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="resetProfile()"
+                  [disabled]="!hasPersonalChanges()">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET PROFIL ARTISTIQUE -->
+      @if (activeTab === 'artistic') {
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">🎨 Profil artistique</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="saveArtisticProfile()">
+              <div class="mb-3">
+                <label for="bio" class="form-label">Biographie artistique *</label>
+                <textarea 
+                  class="form-control" 
+                  id="bio"
+                  [(ngModel)]="artisticProfile.bio"
+                  name="bio"
+                  rows="4"
+                  placeholder="Parlez de votre parcours, votre passion, votre style...">
+                </textarea>
+                <small class="text-muted">Minimum 10 caractères</small>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Spécialités *</label>
+                <div class="row">
+                  @for (specialty of availableSpecialties; track specialty) {
+                    <div class="col-md-4 col-sm-6">
+                      <div class="form-check">
+                        <input 
+                          class="form-check-input" 
+                          type="checkbox"
+                          [checked]="isSpecialtySelected(specialty)"
+                          (change)="toggleSpecialty(specialty)"
+                          [id]="'specialty-' + specialty">
+                        <label class="form-check-label" [for]="'specialty-' + specialty">
+                          {{ specialty }}
+                        </label>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="experience" class="form-label">Années d'expérience</label>
+                    <select 
+                      class="form-control" 
+                      id="experience"
+                      [(ngModel)]="artisticProfile.experience"
+                      name="experience">
+                      <option value="">Sélectionnez</option>
+                      <option value="1-2 ans">1-2 ans</option>
+                      <option value="3-5 ans">3-5 ans</option>
+                      <option value="6-10 ans">6-10 ans</option>
+                      <option value="11-20 ans">11-20 ans</option>
+                      <option value="Plus de 20 ans">Plus de 20 ans</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="workshop" class="form-label">Description de l'atelier</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="workshop"
+                      [(ngModel)]="artisticProfile.workshop"
+                      name="workshop"
+                      placeholder="Ex: Atelier lumineux de 50m²">
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="techniques" class="form-label">Techniques utilisées</label>
+                <textarea 
+                  class="form-control" 
+                  id="techniques"
+                  [(ngModel)]="artisticProfile.techniques"
+                  name="techniques"
+                  rows="2"
+                  placeholder="Décrivez vos techniques préférées...">
+                </textarea>
+              </div>
+
+              <div class="mb-3">
+                <label for="inspiration" class="form-label">Sources d'inspiration</label>
+                <textarea 
+                  class="form-control" 
+                  id="inspiration"
+                  [(ngModel)]="artisticProfile.inspiration"
+                  name="inspiration"
+                  rows="2"
+                  placeholder="Ce qui vous inspire dans votre travail...">
+                </textarea>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="website" class="form-label">Site web</label>
+                    <input 
+                      type="url" 
+                      class="form-control" 
+                      id="website"
+                      [(ngModel)]="artisticProfile.website"
+                      name="website"
+                      [class.is-invalid]="!validateUrl(artisticProfile.website)"
+                      placeholder="https://monsite.com">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="instagram" class="form-label">Instagram</label>
+                    <input 
+                      type="url" 
+                      class="form-control" 
+                      id="instagram"
+                      [(ngModel)]="artisticProfile.socialMedia.instagram"
+                      name="instagram"
+                      placeholder="https://instagram.com/monatelier">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="facebook" class="form-label">Facebook</label>
+                    <input 
+                      type="url" 
+                      class="form-control" 
+                      id="facebook"
+                      [(ngModel)]="artisticProfile.socialMedia.facebook"
+                      name="facebook"
+                      placeholder="https://facebook.com/monatelier">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="portfolio" class="form-label">Portfolio en ligne</label>
+                    <input 
+                      type="url" 
+                      class="form-control" 
+                      id="portfolio"
+                      [(ngModel)]="artisticProfile.socialMedia.portfolio"
+                      name="portfolio"
+                      placeholder="https://monportfolio.com">
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3">
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="!isArtisticFormValid() || !hasArtisticChanges() || saving">
+                  @if (saving) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  Sauvegarder profil artistique
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="resetArtisticProfile()"
+                  [disabled]="!hasArtisticChanges()">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET PORTFOLIO & PRODUITS -->
+      @if (activeTab === 'portfolio') {
+        <div class="card">
+          <div class="card-header d-flex justify-content-between">
+            <h5 class="mb-0">📁 Mes Produits</h5>
+            <a routerLink="/product-create" class="btn btn-primary btn-sm">
+              ➕ Créer un nouveau produit
+            </a>
+          </div>
+          <div class="card-body">
+            @if (myProducts.length === 0) {
+              <div class="text-center py-4">
+                <h6>Aucun produit créé</h6>
+                <p class="text-muted">Commencez par créer votre premier produit !</p>
+                <a routerLink="/product-create" class="btn btn-primary">
+                  Créer mon premier produit
+                </a>
+              </div>
+            }
+
+            <div class="row">
+              @for (product of myProducts; track product.id) {
+                <div class="col-md-6 col-lg-4 mb-3">
+                  <div class="card">
+                    <img [src]="product.imageUrl || 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=300'" 
+                         class="card-img-top" 
+                         alt="{{ product.name }}"
+                         style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                      <h6 class="card-title">{{ product.name }}</h6>
+                      <p class="text-muted small">{{ product.category }}</p>
+                      <div class="d-flex justify-content-between align-items-center">
+                        <strong>{{ product.price }}€</strong>
+                        @if (product.averageRating > 0) {
+                          <span class="text-warning">
+                            ⭐ {{ product.averageRating | number:'1.1-1' }}
+                          </span>
+                        }
+                      </div>
+                      <div class="mt-2">
+                        <a [routerLink]="['/product-reviews', product.id]" class="btn btn-sm btn-outline-primary">
+                          Voir les avis
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET STATISTIQUES -->
+      @if (activeTab === 'stats') {
+        <div class="row">
+          <div class="col-md-3 mb-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-primary">{{ stats.totalProducts }}</h5>
+                <p class="card-text">Produits créés</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-success">{{ stats.totalSales }}</h5>
+                <p class="card-text">Ventes totales</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-warning">{{ stats.averageRating | number:'1.1-1' }}/5</h5>
+                <p class="card-text">Note moyenne</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <div class="card text-center">
+              <div class="card-body">
+                <h5 class="card-title text-info">{{ stats.totalRevenue | number:'1.2-2' }}€</h5>
+                <p class="card-text">Revenus totaux</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h5 class="mb-0">📊 Liens utiles</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-2 d-md-flex">
+              <a routerLink="/artisan-dashboard" class="btn btn-primary">
+                📈 Dashboard complet
+              </a>
+              <a routerLink="/product-create" class="btn btn-success">
+                ➕ Créer un produit
+              </a>
+              <a routerLink="/my-orders" class="btn btn-info">
+                📦 Voir les commandes
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

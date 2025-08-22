@@ -1,0 +1,264 @@
+<div class="container mt-4">
+  <h2>Dashboard Artisan</h2>
+  
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- Statistiques -->
+    <div class="row mt-4">
+      <div class="col-md-3 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-primary">{{ stats.totalProducts }}</h5>
+            <p class="card-text">Produits en ligne</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-success">{{ stats.totalSales }}</h5>
+            <p class="card-text">Commandes reçues</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-warning">{{ stats.totalRevenue | number:'1.2-2' }}€</h5>
+            <p class="card-text">Chiffre d'affaires</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-info">{{ stats.averageRating | number:'1.1-1' }}/5</h5>
+            <p class="card-text">Note moyenne</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <!-- Section Mes Produits -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Mes Produits</h5>
+            <a routerLink="/product-create" class="btn btn-sm btn-primary">
+              <i class="bi bi-plus-circle"></i> Nouveau produit
+            </a>
+          </div>
+          <div class="card-body">
+            @if (myProducts.length === 0) {
+              <div class="text-center py-4">
+                <p class="text-muted mb-3">Aucun produit créé.</p>
+                <a routerLink="/product-create" class="btn btn-outline-primary">
+                  Créer mon premier produit
+                </a>
+              </div>
+            }
+            
+            <!-- Liste des produits -->
+            @for (product of myProducts; track product.id) {
+              <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-start">
+                    <div>
+                      <strong>{{ product.name }}</strong>
+                      <div class="mt-1">
+                        <span class="text-muted">{{ product.price | number:'1.2-2' }}€</span>
+                        <span class="mx-2">•</span>
+                        <span>
+                          Stock: 
+                          @if (!product.stockQuantity || product.stockQuantity === 0) {
+                            <span class="badge bg-danger">Rupture</span>
+                          } @else if (product.stockQuantity < 5) {
+                            <span class="badge bg-warning text-dark">{{ product.stockQuantity }} (Faible)</span>
+                          } @else {
+                            <span class="badge bg-success">{{ product.stockQuantity }}</span>
+                          }
+                        </span>
+                        @if (product.averageRating && product.averageRating > 0) {
+                          <span class="mx-2">•</span>
+                          <span class="text-warning">
+                            ⭐ {{ product.averageRating | number:'1.1-1' }}/5
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex gap-1">
+                  @if (product.stockQuantity && product.stockQuantity > 0) {
+                    <button 
+                      class="btn btn-sm"
+                      [class]="product.isAvailable ? 'btn-success' : 'btn-outline-secondary'"
+                      (click)="toggleProductAvailability(product)"
+                      title="Changer la disponibilité">
+                      @if (product.isAvailable) {
+                        <i class="bi bi-check-circle"></i> En ligne
+                      } @else {
+                        <i class="bi bi-x-circle"></i> Hors ligne
+                      }
+                    </button>
+                  } @else {
+                    <button class="btn btn-sm btn-secondary" disabled>
+                      <i class="bi bi-x-circle"></i> Rupture
+                    </button>
+                  }
+                  <a [routerLink]="['/product-reviews', product.id]" 
+                     class="btn btn-sm btn-outline-primary"
+                     title="Voir les avis">
+                    <i class="bi bi-star"></i> Avis
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Commandes récentes -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Commandes récentes</h5>
+            @if (stats.pendingOrders > 0) {
+              <span class="badge bg-warning text-dark">
+                <i class="bi bi-exclamation-triangle"></i> {{ stats.pendingOrders }} en attente
+              </span>
+            }
+          </div>
+          <div class="card-body">
+            @if (myOrders.length === 0) {
+              <div class="text-center py-4">
+                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">Aucune commande reçue pour le moment.</p>
+                <small class="text-muted">Les commandes apparaîtront ici dès qu'un client achètera vos produits.</small>
+              </div>
+            }
+
+            @if (myOrders.length > 0) {
+              <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                  <thead>
+                    <tr>
+                      <th>Commande</th>
+                      <th>Montant</th>
+                      <th>Statut</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (order of myOrders.slice(0, 5); track order.id) {
+                      <tr>
+                        <td>
+                          <strong>#{{ order.orderNumber }}</strong>
+                          <br>
+                          <small class="text-muted">
+                            <i class="bi bi-calendar"></i> {{ order.orderDate | date:'dd/MM/yyyy' }}
+                          </small>
+                        </td>
+                        <td>
+                          <strong>{{ order.totalAmount | number:'1.2-2' }}€</strong>
+                        </td>
+                        <td>
+                          <span [class]="getStatusClass(order.status)">
+                            {{ getStatusText(order.status) }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="btn-group btn-group-sm" role="group">
+                            @if (canStartProduction(order)) {
+                              <button 
+                                class="btn btn-warning"
+                                (click)="updateOrderStatus(order.id, 'Processing')"
+                                [disabled]="isUpdating(order.id)"
+                                title="Commencer la production">
+                                @if (isUpdating(order.id)) {
+                                  <span class="spinner-border spinner-border-sm"></span>
+                                } @else {
+                                  🔨 Produire
+                                }
+                              </button>
+                            }
+                            
+                            @if (canMarkAsReady(order)) {
+                              <button 
+                                class="btn btn-success"
+                                (click)="updateOrderStatus(order.id, 'Ready')"
+                                [disabled]="isUpdating(order.id)"
+                                title="Marquer comme prêt">
+                                @if (isUpdating(order.id)) {
+                                  <span class="spinner-border spinner-border-sm"></span>
+                                } @else {
+                                  ✅ Prêt
+                                }
+                              </button>
+                            }
+                            
+                            @if (canShip(order)) {
+                              <button 
+                                class="btn btn-primary"
+                                (click)="updateOrderStatus(order.id, 'Shipped')"
+                                [disabled]="isUpdating(order.id)"
+                                title="Expédier">
+                                @if (isUpdating(order.id)) {
+                                  <span class="spinner-border spinner-border-sm"></span>
+                                } @else {
+                                  📦 Expédier
+                                }
+                              </button>
+                            }
+                            
+                            @if (order.status === 'Shipped' || order.status === 'Delivered') {
+                              <span class="badge bg-success ms-2">
+                                <i class="bi bi-check-circle"></i> Traité
+                              </span>
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              
+              @if (myOrders.length > 5) {
+                <div class="text-center mt-3">
+                  <small class="text-muted">
+                    <i class="bi bi-info-circle"></i> ... et {{ myOrders.length - 5 }} autres commandes
+                  </small>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerte commandes en attente -->
+    @if (stats.pendingOrders > 0) {
+      <div class="alert alert-warning mt-4" role="alert">
+        <h5 class="alert-heading">
+          <i class="bi bi-exclamation-triangle"></i> Action requise
+        </h5>
+        <p class="mb-2">
+          Vous avez <strong>{{ stats.pendingOrders }} commande(s)</strong> en attente de traitement.
+        </p>
+        <hr>
+        <p class="mb-0">
+          <small>Utilisez les boutons d'action pour mettre à jour le statut de vos commandes et tenir vos clients informés.</small>
+        </p>
+      </div>
+    }
+  }
+</div>

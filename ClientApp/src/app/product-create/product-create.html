@@ -1,0 +1,105 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Créer un nouveau produit</h3>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="name" class="form-label">Nom du produit</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="name"
+                [(ngModel)]="product.name"
+                name="name"
+                required>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+              <textarea 
+                class="form-control" 
+                id="description"
+                [(ngModel)]="product.description"
+                name="description"
+                rows="3"
+                required></textarea>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="price" class="form-label">Prix (€)</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="price"
+                  [(ngModel)]="product.price"
+                  name="price"
+                  step="0.01"
+                  min="0"
+                  required>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="stockQuantity" class="form-label">Quantité en stock</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="stockQuantity"
+                  [(ngModel)]="product.stockQuantity"
+                  name="stockQuantity"
+                  min="0"
+                  required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="category" class="form-label">Catégorie</label>
+              <select 
+                class="form-control" 
+                id="category"
+                [(ngModel)]="product.category"
+                name="category"
+                required>
+                <option value="">Choisir une catégorie</option>
+                <option value="Pottery">Poterie</option>
+                <option value="Jewelry">Bijoux</option>
+                <option value="Paintings">Peintures</option>
+                <option value="Textiles">Textiles</option>
+                <option value="Woodwork">Travail du bois</option>
+                <option value="Other">Autre</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="imageUrl" class="form-label">URL de l'image</label>
+              <input 
+                type="url" 
+                class="form-control" 
+                id="imageUrl"
+                [(ngModel)]="product.imageUrl"
+                name="imageUrl"
+                placeholder="https://example.com/image.jpg">
+            </div>
+
+            <div *ngIf="successMessage" class="alert alert-success">
+              {{ successMessage }}
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger">
+              {{ errorMessage }}
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary">Créer le produit</button>
+              <a routerLink="/products" class="btn btn-secondary">Annuler</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

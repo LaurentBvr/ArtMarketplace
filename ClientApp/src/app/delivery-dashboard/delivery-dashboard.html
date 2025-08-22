@@ -1,0 +1,240 @@
+<div class="container mt-4">
+  <h2>🚚 Dashboard Livreur</h2>
+  
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- Statistiques de livraison -->
+    <div class="row mt-4">
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-primary">{{ deliveryStats.totalAssigned }}</h5>
+            <p class="card-text">Commandes assignées</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-warning">{{ deliveryStats.pendingPickup }}</h5>
+            <p class="card-text">À récupérer</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-info">{{ deliveryStats.inTransit }}</h5>
+            <p class="card-text">En transit</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-success">{{ deliveryStats.delivered }}</h5>
+            <p class="card-text">Livrées</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-secondary">{{ deliveryStats.todayDeliveries }}</h5>
+            <p class="card-text">Aujourd'hui</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (deliveryStats.pendingPickup > 0) {
+      <div class="alert alert-warning">
+        <strong>📦 Action requise :</strong> {{ deliveryStats.pendingPickup }} commande(s) à récupérer
+      </div>
+    }
+
+    <!-- Navigation par onglets -->
+    <ul class="nav nav-tabs" id="deliveryTabs">
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="selectedTab === 'assigned'"
+          (click)="selectedTab = 'assigned'">
+          📋 Toutes mes livraisons ({{ deliveryStats.totalAssigned }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="selectedTab === 'pending'"
+          (click)="selectedTab = 'pending'">
+          ⏳ À récupérer ({{ deliveryStats.pendingPickup }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="selectedTab === 'transit'"
+          (click)="selectedTab = 'transit'">
+          🚛 En cours ({{ deliveryStats.inTransit }})
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-4">
+      <!-- ONGLET TOUTES LES LIVRAISONS -->
+      @if (selectedTab === 'assigned') {
+        <div class="row">
+          @if (assignedOrders.length === 0) {
+            <div class="col-12">
+              <div class="alert alert-info">
+                <h5>🎉 Aucune livraison assignée !</h5>
+                <p>Vous n'avez actuellement aucune commande à livrer.</p>
+              </div>
+            </div>
+          }
+
+          @for (order of assignedOrders; track order.id) {
+            <div class="col-md-6 mb-3">
+              <div class="card" [class]="getUrgencyClass(order)">
+                <div class="card-header d-flex justify-content-between">
+                  <strong>Commande #{{ order.orderNumber }}</strong>
+                  <span [class]="getStatusClass(order.deliveryStatus)">
+                    {{ getStatusLabel(order.deliveryStatus) }}
+                  </span>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-6">
+                      <p><strong>📦 Montant :</strong> {{ order.totalAmount }}€</p>
+                      <p><strong>📅 Commandé :</strong> {{ order.orderDate | date:'dd/MM/yyyy' }}</p>
+                      <p><strong>🎯 Estimation :</strong> {{ order.estimatedDelivery | date:'dd/MM/yyyy' }}</p>
+                    </div>
+                    <div class="col-6">
+                      <p><strong>📍 Adresse :</strong></p>
+                      <small>{{ formatAddress(order.customerAddress) }}</small>
+                      <p class="mt-2"><strong>📞 Téléphone :</strong></p>
+                      <p><strong>📧 Email :</strong> {{ order.customerEmail || 'Non renseigné' }}</p>
+                      <small>{{ order.customerPhone }}</small>
+                    </div>
+                  </div>
+                  
+                  @if (canUpdateStatus(order.deliveryStatus)) {
+                    <div class="mt-3">
+                      <strong>Mettre à jour le statut :</strong>
+                      <div class="btn-group w-100 mt-2">
+                        @for (nextStatus of getNextStatus(order.deliveryStatus); track nextStatus) {
+                          <button 
+                            class="btn btn-outline-primary btn-sm"
+                            (click)="updateDeliveryStatus(order.id, nextStatus)">
+                            {{ getStatusLabel(nextStatus) }}
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (order.deliveryStatus === 'Delivered') {
+                    <div class="alert alert-success mt-2 mb-0">
+                      ✅ Livraison terminée le {{ order.deliveryDate | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                  }
+
+                  @if (order.deliveryStatus === 'Failed Delivery') {
+                    <div class="alert alert-danger mt-2 mb-0">
+                      ❌ Échec de livraison - Contacter le client
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ONGLET À RÉCUPÉRER -->
+      @if (selectedTab === 'pending') {
+        <div class="row">
+          @for (order of getOrdersByStatus('Assigned'); track order.id) {
+            <div class="col-md-4 mb-3">
+              <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                  <strong>🏪 À récupérer - #{{ order.orderNumber }}</strong>
+                </div>
+                <div class="card-body">
+                  <p><strong>Montant :</strong> {{ order.totalAmount }}€</p>
+                  <p><strong>Estimation :</strong> {{ order.estimatedDelivery | date:'dd/MM/yyyy' }}</p>
+                  <p><strong>Adresse client :</strong></p>
+                  <small>{{ formatAddress(order.customerAddress) }}</small>
+                  
+                  <button 
+                    class="btn btn-success w-100 mt-3"
+                    (click)="updateDeliveryStatus(order.id, 'Picked Up')">
+                    ✅ Marquer comme récupérée
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+          
+          @if (getOrdersByStatus('Assigned').length === 0) {
+            <div class="col-12">
+              <div class="alert alert-success">
+                <h5>🎉 Toutes les commandes ont été récupérées !</h5>
+                <p>Aucune commande en attente de récupération.</p>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ONGLET EN COURS -->
+      @if (selectedTab === 'transit') {
+        <div class="row">
+          @for (order of getOrdersByStatus('In Transit').concat(getOrdersByStatus('Picked Up')); track order.id) {
+            <div class="col-md-6 mb-3">
+              <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                  <strong>🚛 En cours - #{{ order.orderNumber }}</strong>
+                </div>
+                <div class="card-body">
+                  <p><strong>Montant :</strong> {{ order.totalAmount }}€</p>
+                  <p><strong>Estimation :</strong> {{ order.estimatedDelivery | date:'dd/MM/yyyy' }}</p>
+                  <p><strong>Adresse :</strong></p>
+                  <small>{{ formatAddress(order.customerAddress) }}</small>
+                  <p><strong>Téléphone :</strong> {{ order.customerPhone }}</p>
+                  
+                  <div class="mt-3">
+                    @for (nextStatus of getNextStatus(order.deliveryStatus); track nextStatus) {
+                      <button 
+                        class="btn btn-primary me-2 mb-2"
+                        (click)="updateDeliveryStatus(order.id, nextStatus)">
+                        {{ getStatusLabel(nextStatus) }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+          
+          @if (getOrdersByStatus('In Transit').length + getOrdersByStatus('Picked Up').length === 0) {
+            <div class="col-12">
+              <div class="alert alert-info">
+                <h5>📭 Aucune livraison en cours</h5>
+                <p>Toutes vos livraisons sont soit en attente de récupération, soit terminées.</p>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

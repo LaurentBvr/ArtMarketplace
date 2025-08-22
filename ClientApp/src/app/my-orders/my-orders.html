@@ -1,0 +1,64 @@
+<div class="container mt-4">
+  <h2>Mes Commandes</h2>
+
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-danger mt-4">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!loading && orders.length === 0) {
+    <div class="alert alert-info mt-4">
+      Vous n'avez pas encore passé de commande.
+      <a routerLink="/products" class="alert-link">Découvrez nos produits</a>
+    </div>
+  }
+
+  @if (!loading && orders.length > 0) {
+    <div class="row mt-4">
+      @for (order of orders; track order.id) {
+        <div class="col-md-6 mb-4">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div>
+                <strong>Commande #{{ order.orderNumber }}</strong>
+                <br>
+                <small class="text-muted">{{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}</small>
+              </div>
+              <span [class]="getStatusClass(order.status)">
+                {{ getStatusText(order.status) }}
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <strong>Articles :</strong> {{ order.itemCount }}
+                <br>
+                <strong>Total :</strong> {{ order.totalAmount }}€
+              </div>
+              
+              @if (order.status === 'Delivered') {
+                <div class="alert alert-success mb-0">
+                  <small>Commande livrée ! Vous pouvez maintenant laisser un avis sur les produits.</small>
+                </div>
+              }
+              
+              <div class="d-grid">
+                <a [routerLink]="['/order-details', order.id]" class="btn btn-sm btn-outline-primary">
+                  Voir les détails
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

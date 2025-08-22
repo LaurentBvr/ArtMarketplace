@@ -1,0 +1,46 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-6 offset-md-3">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Connexion</h3>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onLogin()">
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="email" 
+                [(ngModel)]="email"
+                name="email"
+                required
+                placeholder="votre@email.com">
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Mot de passe</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                id="password"
+                [(ngModel)]="password"
+                name="password"
+                required>
+            </div>
+            <div *ngIf="errorMessage" class="alert alert-danger">
+              {{ errorMessage }}
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Se connecter</button>
+            </div>
+          </form>
+          <hr>
+          <p class="text-center mb-0">
+            Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

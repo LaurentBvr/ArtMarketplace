@@ -1,0 +1,73 @@
+<div class="container mt-4">
+  <h2>Finaliser la commande</h2>
+  
+  <div class="row mt-4">
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Informations de livraison</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="placeOrder()">
+            <div class="mb-3">
+              <label for="shippingAddress" class="form-label">Adresse de livraison *</label>
+              <textarea 
+                class="form-control" 
+                id="shippingAddress"
+                [(ngModel)]="shippingAddress"
+                name="shippingAddress"
+                rows="3"
+                required
+                placeholder="Numéro et nom de rue&#10;Code postal et ville&#10;Pays"></textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label for="notes" class="form-label">Notes pour la commande (optionnel)</label>
+              <textarea 
+                class="form-control" 
+                id="notes"
+                [(ngModel)]="notes"
+                name="notes"
+                rows="2"
+                placeholder="Instructions spéciales pour la livraison..."></textarea>
+            </div>
+
+            @if (errorMessage) {
+              <div class="alert alert-danger">
+                {{ errorMessage }}
+              </div>
+            }
+
+            <button type="submit" class="btn btn-primary btn-lg" [disabled]="!shippingAddress">
+              Confirmer la commande
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Résumé de la commande</h5>
+        </div>
+        <div class="card-body">
+          @for (item of items; track item.productId) {
+            <div class="d-flex justify-content-between mb-2">
+              <div>
+                <strong>{{ item.name }}</strong><br>
+                <small>{{ item.quantity }} x {{ item.price }}€</small>
+              </div>
+              <div>{{ item.price * item.quantity }}€</div>
+            </div>
+          }
+          <hr>
+          <div class="d-flex justify-content-between">
+            <h5>Total</h5>
+            <h5>{{ getTotalPrice() }}€</h5>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">ArtMarketplace</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/products">Produits</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/search">Rechercher</a>
+        </li>
+        @if (isLoggedIn()) {
+          <li class="nav-item">
+             <a class="nav-link" routerLink="/product-create">Créer un produit</a>
+          </li>
+          @if (getUserRole() === 'Artisan') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/artisan-dashboard">Mon Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/artisan-profile">🎨 Mon Profil</a>
+            </li>
+          }
+          @if (getUserRole() === 'Customer') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/customer-dashboard">Mon Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/customer-profile">👤 Mon Profil</a>
+            </li>
+          }
+          @if (getUserRole() === 'DeliveryPartner') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/delivery-dashboard">🚚 Dashboard Livreur</a>
+            </li>
+          }
+          @if (getUserRole() === 'Administrator') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/admin-dashboard">🛡️ Admin Panel</a>
+            </li>
+          }
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/cart">
+              Panier ({{ getTotalItems() }})
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/my-orders">Mes commandes</a>
+          </li>
+        }
+      </ul>
+      <ul class="navbar-nav">
+        @if (!isLoggedIn()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login">Connexion</a>
+          </li>
+        }
+        @if (isLoggedIn()) {
+          <li class="nav-item">
+            <a class="nav-link" (click)="logout()" style="cursor: pointer;">Déconnexion</a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-5">
+  <router-outlet></router-outlet>
+</div>

@@ -1,0 +1,115 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-6 offset-md-3">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Créer un compte</h3>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onRegister()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="firstName" class="form-label">Prénom *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="firstName"
+                  [(ngModel)]="user.firstName"
+                  name="firstName"
+                  required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="lastName" class="form-label">Nom *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="lastName"
+                  [(ngModel)]="user.lastName"
+                  name="lastName"
+                  required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email *</label>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="email"
+                [(ngModel)]="user.email"
+                name="email"
+                required>
+            </div>
+
+            <div class="mb-3">
+              <label for="phoneNumber" class="form-label">Téléphone</label>
+              <input 
+                type="tel" 
+                class="form-control" 
+                id="phoneNumber"
+                [(ngModel)]="user.phoneNumber"
+                name="phoneNumber">
+            </div>
+
+            <div class="mb-3">
+              <label for="role" class="form-label">Je suis *</label>
+              <select 
+                class="form-control" 
+                id="role"
+                [(ngModel)]="user.role"
+                name="role"
+                required>
+                <option value="Customer">Client (acheter des produits)</option>
+                <option value="Artisan">Artisan (vendre des produits)</option>
+                <option value="DeliveryPartner">Livreur</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Mot de passe *</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                id="password"
+                [(ngModel)]="user.password"
+                name="password"
+                required>
+              <small class="form-text text-muted">Minimum 6 caractères</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirmer le mot de passe *</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                id="confirmPassword"
+                [(ngModel)]="user.confirmPassword"
+                name="confirmPassword"
+                required>
+            </div>
+
+            @if (errorMessage) {
+              <div class="alert alert-danger">
+                {{ errorMessage }}
+              </div>
+            }
+
+            @if (successMessage) {
+              <div class="alert alert-success">
+                {{ successMessage }}
+              </div>
+            }
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">S'inscrire</button>
+            </div>
+          </form>
+          <hr>
+          <p class="text-center mb-0">
+            Déjà un compte ? <a routerLink="/login">Se connecter</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

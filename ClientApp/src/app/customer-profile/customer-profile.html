@@ -1,0 +1,330 @@
+<div class="container mt-4">
+  <h2>👤 Mon Profil Client</h2>
+  
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- Navigation par onglets -->
+    <ul class="nav nav-tabs" id="profileTabs">
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'personal'"
+          (click)="activeTab = 'personal'">
+          👤 Informations personnelles
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'payment'"
+          (click)="activeTab = 'payment'">
+          💳 Détails de paiement
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="activeTab === 'orders'"
+          (click)="activeTab = 'orders'">
+          📦 Mes commandes
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-4">
+      <!-- ONGLET INFORMATIONS PERSONNELLES -->
+      @if (activeTab === 'personal') {
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Informations personnelles</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="saveProfile()">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="firstName" class="form-label">Prénom *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="firstName"
+                      [(ngModel)]="profile.firstName"
+                      name="firstName"
+                      required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="lastName" class="form-label">Nom *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="lastName"
+                      [(ngModel)]="profile.lastName"
+                      name="lastName"
+                      required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Email *</label>
+                    <input 
+                      type="email" 
+                      class="form-control" 
+                      id="email"
+                      [(ngModel)]="profile.email"
+                      name="email"
+                      [class.is-invalid]="!validateEmail(profile.email) && profile.email.length > 0"
+                      required>
+                    @if (!validateEmail(profile.email) && profile.email.length > 0) {
+                      <div class="invalid-feedback">
+                        Veuillez entrer une adresse email valide
+                      </div>
+                    }
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="phone" class="form-label">Téléphone</label>
+                    <input 
+                      type="tel" 
+                      class="form-control" 
+                      id="phone"
+                      [(ngModel)]="profile.phone"
+                      name="phone"
+                      [class.is-invalid]="!validatePhone(profile.phone) && profile.phone.length > 0"
+                      placeholder="+32 XXX XX XX XX">
+                    @if (!validatePhone(profile.phone) && profile.phone.length > 0) {
+                      <div class="invalid-feedback">
+                        Veuillez entrer un numéro de téléphone valide
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="address" class="form-label">Adresse</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="address"
+                  [(ngModel)]="profile.address"
+                  name="address"
+                  placeholder="Rue et numéro">
+              </div>
+
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="postalCode" class="form-label">Code postal</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="postalCode"
+                      [(ngModel)]="profile.postalCode"
+                      name="postalCode"
+                      placeholder="1000">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="city" class="form-label">Ville</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="city"
+                      [(ngModel)]="profile.city"
+                      name="city"
+                      placeholder="Bruxelles">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="country" class="form-label">Pays</label>
+                    <select 
+                      class="form-control" 
+                      id="country"
+                      [(ngModel)]="profile.country"
+                      name="country">
+                      <option value="Belgique">Belgique</option>
+                      <option value="France">France</option>
+                      <option value="Pays-Bas">Pays-Bas</option>
+                      <option value="Allemagne">Allemagne</option>
+                      <option value="Luxembourg">Luxembourg</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-3">
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="!isFormValid() || !hasChanges() || saving">
+                  @if (saving) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                  }
+                  Sauvegarder
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="resetProfile()"
+                  [disabled]="!hasChanges()">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET DÉTAILS DE PAIEMENT -->
+      @if (activeTab === 'payment') {
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">💳 Détails de paiement</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="savePaymentDetails()">
+              <div class="mb-3">
+                <label class="form-label">Mode de paiement préféré</label>
+                <div class="form-check">
+                  <input 
+                    class="form-check-input" 
+                    type="radio" 
+                    id="card"
+                    value="card"
+                    [(ngModel)]="paymentDetails.preferredPayment"
+                    name="paymentMethod">
+                  <label class="form-check-label" for="card">
+                    💳 Carte bancaire
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input 
+                    class="form-check-input" 
+                    type="radio" 
+                    id="paypal"
+                    value="paypal"
+                    [(ngModel)]="paymentDetails.preferredPayment"
+                    name="paymentMethod">
+                  <label class="form-check-label" for="paypal">
+                    🟦 PayPal
+                  </label>
+                </div>
+              </div>
+
+              @if (paymentDetails.preferredPayment === 'card') {
+                <div class="row">
+                  <div class="col-md-12">
+                    <div class="mb-3">
+                      <label for="cardHolderName" class="form-label">Nom sur la carte</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="cardHolderName"
+                        [(ngModel)]="paymentDetails.cardHolderName"
+                        name="cardHolderName"
+                        placeholder="Jean Dupont">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-8">
+                    <div class="mb-3">
+                      <label for="cardNumber" class="form-label">Numéro de carte</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="cardNumber"
+                        [(ngModel)]="paymentDetails.cardNumber"
+                        name="cardNumber"
+                        (input)="formatCardNumber($event)"
+                        placeholder="1234 5678 9012 3456"
+                        maxlength="19">
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <div class="mb-3">
+                      <label for="expiryDate" class="form-label">Expiration</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="expiryDate"
+                        [(ngModel)]="paymentDetails.expiryDate"
+                        name="expiryDate"
+                        (input)="formatExpiryDate($event)"
+                        placeholder="MM/YY"
+                        maxlength="5">
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <div class="mb-3">
+                      <label for="cvv" class="form-label">CVV</label>
+                      <input 
+                        type="text" 
+                        class="form-control" 
+                        id="cvv"
+                        [(ngModel)]="paymentDetails.cvv"
+                        name="cvv"
+                        placeholder="123"
+                        maxlength="4">
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <div class="alert alert-info">
+                <small>
+                  🔒 Vos informations de paiement sont sécurisées et chiffrées. 
+                  Nous ne stockons jamais les détails complets de votre carte.
+                </small>
+              </div>
+
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="saving">
+                @if (saving) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Sauvegarder les détails de paiement
+              </button>
+            </form>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET MES COMMANDES -->
+      @if (activeTab === 'orders') {
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">📦 Mes commandes</h5>
+          </div>
+          <div class="text-center">
+  <p class="mb-3">Consultez l'historique complet de vos achats</p>
+  <a routerLink="/my-orders" class="btn btn-primary">
+    📦 Voir mes commandes
+  </a>
+  <p class="mt-3 text-muted">
+    <small>Vous pouvez y laisser des avis sur les produits livrés</small>
+  </p>
+</div>
+        </div>
+      }
+    </div>
+  }
+</div>

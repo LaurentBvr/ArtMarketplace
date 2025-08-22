@@ -1,0 +1,164 @@
+<div class="container mt-4">
+  <h2>🛒 Mon Panier</h2>
+  
+  @if (items.length === 0) {
+    <div class="alert alert-info mt-4 text-center">
+      <i class="bi bi-cart-x" style="font-size: 3rem;"></i>
+      <h4 class="mt-3">Votre panier est vide</h4>
+      <a routerLink="/products" class="btn btn-primary mt-2">
+        <i class="bi bi-arrow-left"></i> Continuez vos achats
+      </a>
+    </div>
+  }
+
+  @if (items.length > 0) {
+    <div class="table-responsive mt-4">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Prix unitaire</th>
+            <th>Quantité</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.productId) {
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img [src]="item.imageUrl || 'https://via.placeholder.com/50'" 
+                       alt="{{ item.name }}" 
+                       class="me-3 rounded"
+                       style="width: 60px; height: 60px; object-fit: cover;">
+                  <div>
+                    <strong>{{ item.name }}</strong>
+                    @if (item.stockQuantity != null) {
+                      <br>
+                      @if (item.quantity >= item.stockQuantity) {
+                        <small class="text-danger fw-bold">
+                          <i class="bi bi-exclamation-triangle"></i> 
+                          Stock max atteint ({{ item.stockQuantity }} max)
+                        </small>
+                      } @else if (item.stockQuantity < 10) {
+                        <small class="text-warning">
+                          <i class="bi bi-info-circle"></i> 
+                          Stock limité ({{ item.stockQuantity }} disponibles)
+                        </small>
+                      } @else {
+                        <small class="text-success">
+                          <i class="bi bi-check-circle"></i> 
+                          En stock ({{ item.stockQuantity }} disponibles)
+                        </small>
+                      }
+                    } @else {
+                      <br>
+                      <small class="text-muted">
+                        <i class="bi bi-question-circle"></i> 
+                        Stock non défini
+                      </small>
+                    }
+                  </div>
+                </div>
+              </td>
+              <td>{{ item.price | number:'1.2-2' }}€</td>
+              <td>
+                <div class="input-group" style="width: 130px;">
+                  <button class="btn btn-outline-secondary btn-sm" 
+                          (click)="decreaseQuantity(item)"
+                          [disabled]="item.quantity <= 1">
+                    <i class="bi bi-dash"></i>
+                  </button>
+                  <input type="number" 
+                         class="form-control text-center" 
+                         [value]="item.quantity"
+                         (change)="updateQuantity(item.productId, $event)"
+                         (blur)="updateQuantity(item.productId, $event)"
+                         min="1"
+                         [max]="item.stockQuantity || 999">
+                  <button class="btn btn-sm" 
+                          [class.btn-outline-secondary]="item.stockQuantity == null || item.quantity < item.stockQuantity"
+                          [class.btn-danger]="item.stockQuantity != null && item.quantity >= item.stockQuantity"
+                          (click)="increaseQuantity(item)"
+                          [disabled]="item.stockQuantity != null && item.quantity >= item.stockQuantity"
+                          [title]="item.stockQuantity != null && item.quantity >= item.stockQuantity ? 'Stock maximum atteint' : 'Augmenter'">
+                    @if (item.stockQuantity != null && item.quantity >= item.stockQuantity) {
+                      <i class="bi bi-x"></i>
+                    } @else {
+                      <i class="bi bi-plus"></i>
+                    }
+                  </button>
+                </div>
+                @if (item.stockQuantity != null && item.quantity > item.stockQuantity) {
+                  <small class="text-danger d-block mt-1 fw-bold">
+                    ⚠️ Quantité trop élevée !
+                  </small>
+                }
+              </td>
+              <td>
+                <strong [class.text-danger]="item.stockQuantity != null && item.quantity > item.stockQuantity">
+                  {{ getItemTotal(item) | number:'1.2-2' }}€
+                </strong>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-outline-danger" 
+                        (click)="removeItem(item.productId)"
+                        title="Retirer du panier">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <th colspan="3" class="text-end">Total :</th>
+            <th class="text-primary fs-5">{{ getTotalPrice() | number:'1.2-2' }}€</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Alertes globales pour les problèmes de stock -->
+    @if (hasStockIssues()) {
+      <div class="alert alert-danger mt-3">
+        <h5><i class="bi bi-exclamation-triangle"></i> Attention : Problème de stock</h5>
+        <p>Certains articles dépassent le stock disponible. Veuillez ajuster les quantités avant de commander :</p>
+        <ul class="mb-0">
+          @for (item of items; track item.productId) {
+            @if (item.stockQuantity != null && item.quantity > item.stockQuantity) {
+              <li>
+                <strong>{{ item.name }}</strong> : 
+                {{ item.quantity }} demandés, seulement {{ item.stockQuantity }} disponibles
+              </li>
+            }
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="mt-4 d-flex justify-content-between">
+      <div>
+        <button class="btn btn-outline-danger me-2" (click)="clearCart()">
+          <i class="bi bi-trash"></i> Vider le panier
+        </button>
+        <a routerLink="/products" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Continuer les achats
+        </a>
+      </div>
+      
+      @if (hasStockIssues()) {
+        <button class="btn btn-secondary btn-lg" disabled 
+                title="Corrigez les quantités avant de commander">
+          <i class="bi bi-x-circle"></i> Corriger les quantités
+        </button>
+      } @else {
+        <a routerLink="/checkout" class="btn btn-primary btn-lg">
+          <i class="bi bi-credit-card"></i> Passer commande
+        </a>
+      }
+    </div>
+  }
+</div>

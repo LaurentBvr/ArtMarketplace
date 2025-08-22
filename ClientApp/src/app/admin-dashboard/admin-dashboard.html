@@ -1,0 +1,342 @@
+<div class="container mt-4">
+  <h2>🛡️ Admin Dashboard</h2>
+  
+  @if (loading) {
+    <div class="text-center mt-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <!-- Statistiques globales -->
+    <div class="row mt-4">
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-primary">{{ stats.totalProducts }}</h5>
+            <p class="card-text">Produits</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-success">{{ stats.totalOrders }}</h5>
+            <p class="card-text">Commandes</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-warning">{{ stats.totalRevenue | number:'1.2-2' }}€</h5>
+            <p class="card-text">Revenus</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-info">{{ stats.activeCustomers }}</h5>
+            <p class="card-text">Clients actifs</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-secondary">{{ stats.activeArtisans }}</h5>
+            <p class="card-text">Artisans actifs</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title text-danger">{{ stats.pendingOrders }}</h5>
+            <p class="card-text">En attente</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tendances du mois -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="alert alert-info">
+          <strong>📈 Ce mois :</strong> {{ stats.thisMonthOrders }} commandes pour {{ stats.thisMonthRevenue | number:'1.2-2' }}€
+        </div>
+      </div>
+      <div class="col-md-6">
+        @if (stats.pendingOrders > 0) {
+          <div class="alert alert-warning">
+            <strong>⚠️ Action requise :</strong> {{ stats.pendingOrders }} commande(s) en attente
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <ul class="nav nav-tabs" id="adminTabs">
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="selectedTab === 'overview'"
+          (click)="selectedTab = 'overview'">
+          📊 Vue d'ensemble
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="selectedTab === 'products'"
+          (click)="selectedTab = 'products'">
+          🎨 Gestion Produits
+        </button>
+      </li>
+      <li class="nav-item">
+        <button 
+          class="nav-link"
+          [class.active]="selectedTab === 'orders'"
+          (click)="selectedTab = 'orders'">
+          📦 Gestion Commandes
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-4">
+      <!-- ONGLET VUE D'ENSEMBLE -->
+      @if (selectedTab === 'overview') {
+        <div class="row">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">🏆 Top Produits (mieux notés)</h5>
+              </div>
+              <div class="card-body">
+                @for (product of getTopProducts(); track product.id) {
+                  <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                      <strong>{{ product.name }}</strong>
+                      <br>
+                      <small class="text-muted">par {{ product.artisanName }}</small>
+                    </div>
+                    <div class="text-end">
+                      <span class="text-warning">⭐ {{ product.averageRating | number:'1.1-1' }}</span>
+                      <br>
+                      <small class="text-muted">{{ product.price }}€</small>
+                    </div>
+                  </div>
+                }
+                @if (getTopProducts().length === 0) {
+                  <p class="text-muted">Aucun produit avec des avis pour le moment.</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">🔥 Activité récente</h5>
+              </div>
+              <div class="card-body">
+                <h6>Nouvelles commandes :</h6>
+                @for (order of getRecentActivity().orders.slice(0, 3); track order.id) {
+                  <div class="d-flex justify-content-between align-items-center py-1">
+                    <small>#{{ order.orderNumber }}</small>
+                    <div>
+                      <span [class]="getStatusClass(order.status)">{{ getStatusText(order.status) }}</span>
+                      <small class="text-muted ms-1">{{ order.totalAmount }}€</small>
+                    </div>
+                  </div>
+                }
+                
+                <hr>
+                <h6>Nouveaux produits :</h6>
+                @for (product of getRecentActivity().products.slice(0, 3); track product.id) {
+                  <div class="d-flex justify-content-between align-items-center py-1">
+                    <small>{{ product.name }}</small>
+                    <span [class]="getProductStatusClass(product)">
+                      {{ getProductStatusText(product) }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET GESTION PRODUITS -->
+      @if (selectedTab === 'products') {
+        <div class="card">
+          <div class="card-header d-flex justify-content-between">
+            <h5 class="mb-0">🎨 Gestion des Produits ({{ products.length }})</h5>
+            <small class="text-muted">Approuver, rejeter ou supprimer des produits</small>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Produit</th>
+                    <th>Artisan</th>
+                    <th>Prix</th>
+                    <th>Statut</th>
+                    <th>Note</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (product of products; track product.id) {
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <img [src]="product.imageUrl || 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=50'" 
+                               class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                          <div>
+                            <strong>{{ product.name }}</strong>
+                            <br>
+                            <small class="text-muted">{{ product.category }}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{{ product.artisanName }}</td>
+                      <td>{{ product.price }}€</td>
+                      <td>
+                        <span [class]="getProductStatusClass(product)">
+                          {{ getProductStatusText(product) }}
+                        </span>
+                      </td>
+                      <td>
+                        @if (product.averageRating > 0) {
+                          <span class="text-warning">⭐ {{ product.averageRating | number:'1.1-1' }}</span>
+                        } @else {
+                          <small class="text-muted">Pas d'avis</small>
+                        }
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          @if (!product.isAvailable) {
+                            <button class="btn btn-success" (click)="approveProduct(product.id)">
+                              ✅ Approuver
+                            </button>
+                          }
+                          @if (product.isAvailable) {
+                            <button class="btn btn-warning" (click)="rejectProduct(product.id)">
+                              ❌ Rejeter
+                            </button>
+                          }
+                          <button class="btn btn-danger" (click)="deleteProduct(product.id)">
+                            🗑️ Supprimer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ONGLET GESTION COMMANDES -->
+      @if (selectedTab === 'orders') {
+        <div class="card">
+          <div class="card-header d-flex justify-content-between">
+            <h5 class="mb-0">📦 Gestion des Commandes ({{ orders.length }})</h5>
+            <small class="text-muted">Suivre et modifier les statuts de commandes</small>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Commande</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Livreur</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (order of orders; track order.id) {
+                    <tr>
+                      <td><strong>#{{ order.orderNumber }}</strong></td>
+                      <td>{{ order.customerName || 'Client #' + order.customerId }}</td>
+                      <td>{{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
+                      <td>{{ order.totalAmount }}€</td>
+                      <td>
+                        <span [class]="getStatusClass(order.status)">
+                          {{ getStatusText(order.status) }}
+                        </span>
+                      </td>
+                      <td>
+                        @if (isOrderAssigned(order)) {
+                          <span class="badge bg-info">
+                            🚚 {{ getAssignedDeliveryPartner(order) }}
+                          </span>
+                        } @else {
+                          <span class="text-muted">Non assigné</span>
+                        }
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          <!-- Assignation de livreur -->
+                          @if (canAssignDelivery(order)) {
+                            <div class="dropdown">
+                              <button class="btn btn-warning dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                🚚 Assigner
+                              </button>
+                              <ul class="dropdown-menu">
+                                @for (dp of deliveryPartners; track dp.id) {
+                                  <li>
+                                    <a class="dropdown-item" href="#" (click)="assignDeliveryPartner(order.id, dp.id); $event.preventDefault()">
+                                      {{ dp.name }} ({{ dp.zone }})
+                                    </a>
+                                  </li>
+                                }
+                              </ul>
+                            </div>
+                          }
+                          
+                          <!-- Actions de statut -->
+                          @if (order.status === 'Pending') {
+                            <button class="btn btn-info" (click)="updateOrderStatus(order.id, 'Processing')">
+                              🔄 Traiter
+                            </button>
+                          }
+                          @if (order.status === 'Processing' && !canAssignDelivery(order)) {
+                            <button class="btn btn-primary" (click)="updateOrderStatus(order.id, 'Shipped')">
+                              🚚 Expédier
+                            </button>
+                          }
+                          @if (order.status === 'Shipped') {
+                            <button class="btn btn-success" (click)="updateOrderStatus(order.id, 'Delivered')">
+                              ✅ Livrer
+                            </button>
+                          }
+                          @if (order.status !== 'Cancelled' && order.status !== 'Delivered') {
+                            <button class="btn btn-danger" (click)="updateOrderStatus(order.id, 'Cancelled')">
+                              ❌ Annuler
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
